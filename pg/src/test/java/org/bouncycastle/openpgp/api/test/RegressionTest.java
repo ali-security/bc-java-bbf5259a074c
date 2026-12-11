@@ -12,6 +12,7 @@ public class RegressionTest
         new DoubleBufferedInputStreamTest(),
         new OpenPGPCertificateTest(),
         new OpenPGPDetachedSignatureProcessorTest(),
+        new OpenPGPDocumentSignatureTypeTest(),
         new OpenPGPKeyEditorTest(),
         new OpenPGPKeyReaderTest(),
         new OpenPGPMessageGeneratorTest(),
