@@ -1,0 +1,23 @@
+name: seal-build
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+      - name: Build bcpg jar
+        run: ./gradlew --no-daemon --console=plain -s --init-script .seal/seal-init.gradle :pg:jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bcpg-jar
+          path: pg/build/libs/bcpg-jdk18on-*[0-9].jar
+          if-no-files-found: error

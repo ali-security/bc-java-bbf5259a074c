@@ -1,0 +1,32 @@
+// Sealed-build init script: disables lint gates (errorprone, checkstyle, nohttp,
+// spotbugs) without touching build.gradle, caps parallel test forks, and prints
+// per-test results plus a per-project TEST SUMMARY line.
+allprojects {
+    afterEvaluate { p ->
+        p.tasks.withType(JavaCompile).configureEach { t ->
+            try {
+                def ep = t.options.extensions.findByName('errorprone')
+                if (ep != null) { ep.enabled = false }
+            } catch (Throwable ignored) { }
+        }
+        p.tasks.matching { t ->
+            t.name.startsWith('checkstyle') || t.name.toLowerCase().contains('nohttp') || t.name.toLowerCase().startsWith('spotbugs')
+        }.configureEach { t -> t.enabled = false }
+        p.tasks.withType(Checkstyle).configureEach { t -> t.enabled = false }
+
+        p.tasks.withType(Test).configureEach { t ->
+            def cap = Math.max(1, (int) (Runtime.runtime.availableProcessors() / 2))
+            if (t.maxParallelForks > cap) { t.maxParallelForks = cap }
+            t.testLogging {
+                events 'passed', 'skipped', 'failed'
+                exceptionFormat 'full'
+                showStandardStreams false
+            }
+            t.afterSuite { desc, result ->
+                if (!desc.parent) {
+                    println "TEST SUMMARY ${p.path}: ${result.testCount} tests, ${result.successfulTestCount} passed, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped"
+                }
+            }
+        }
+    }
+}

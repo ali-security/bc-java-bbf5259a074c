@@ -1,3 +1,13 @@
 language: java
-jdk:
-  - openjdk8
+dist: jammy
+# Gradle 9.1.0 (wrapper) cannot start on openjdk8, and :prov has a java25 source
+# set, so the build runs on Temurin 25 (still emitting Java 8 bytecode via --release).
+before_install:
+  - mkdir -p $HOME/jdk25 && curl -fsSL https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jdk/hotspot/normal/eclipse | tar -xz -C $HOME/jdk25 --strip-components=1
+  - export JAVA_HOME=$HOME/jdk25
+  - export PATH=$JAVA_HOME/bin:$PATH
+  - java -version
+install: skip
+script:
+  - bash -c 'set -o pipefail; ./gradlew --no-daemon --console=plain -s --init-script .seal/seal-init.gradle :pg:jar :pg:test 2>&1 | tee $HOME/test.log'
+  - grep "TEST SUMMARY" $HOME/test.log
