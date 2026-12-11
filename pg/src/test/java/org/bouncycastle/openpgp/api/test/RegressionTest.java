@@ -18,6 +18,7 @@ public class RegressionTest
         new OpenPGPMessageProcessorTest(),
         new OpenPGPMissingCrossCertificationTest(),
         new OpenPGPSubkeyExpiryForgeryTest(),
+        new OpenPGPUnverifiedSelfSignatureTest(),
         new OpenPGPThirdPartyCertificationAuthorityTest(),
         new OpenPGPV4KeyGenerationTest(),
         new OpenPGPV6KeyGeneratorTest(),
